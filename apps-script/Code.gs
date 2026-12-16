@@ -373,7 +373,7 @@ const APP_KEY = 'tibard-ncr-2026';   // must match APP_KEY in ncr-dashboard.html
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
-    lock.waitLock(10000);
+    lock.waitLock(30000);   // Dec 2026: was 10 s; a slow save by someone else was tripping "Lock timeout"
     const req = JSON.parse(e.postData.contents);
     if (req.key !== APP_KEY) return jsonOut_({ ok: false, error: 'Not authorised' });
 
@@ -440,6 +440,13 @@ function doPost(e) {
           error: (u.status === 'Closed' ? 'Cannot close — fill in: ' : 'Cannot set In Progress — fill in: ') + missing.join(', ') });
       }
     }
+    // Dec 2026: one write for the whole row instead of one setValue per field.
+    // Each setValue recalculated the Dashboard formulas, so a save could hold
+    // the lock for 10-20 s and anyone else saving got "Lock timeout".
+    const rowRange = sheet.getRange(row, 1, 1, lastCol);
+    const vals = rowRange.getValues()[0];
+    const forms = rowRange.getFormulas()[0];
+    const colsTouched = [];
     let written = 0;
     Object.keys(FIELD_HEADERS).forEach(function(k){
       if (!(k in u)) return;
@@ -447,16 +454,22 @@ function doPost(e) {
       if (colIdx === 0) return;
       let val = u[k];
       if (k === 'target' && val) val = new Date(val);   // date input arrives as yyyy-mm-dd
-      sheet.getRange(row, colIdx).setValue(val);
+      vals[colIdx - 1] = val; colsTouched.push(colIdx);
       written++;
     });
 
     // Closing an NCR stamps Date closed if it's empty
     if (u.status === 'Closed') {
       const closedCol = headers.indexOf('Date closed') + 1;
-      if (closedCol > 0 && sheet.getRange(row, closedCol).getValue() === '') {
-        sheet.getRange(row, closedCol).setValue(new Date());
+      if (closedCol > 0 && String(vals[closedCol - 1]) === '') {
+        vals[closedCol - 1] = new Date(); colsTouched.push(closedCol);
       }
+    }
+    if (colsTouched.length) {
+      const c1 = Math.min.apply(null, colsTouched), c2 = Math.max.apply(null, colsTouched);
+      const out = [];
+      for (var c = c1; c <= c2; c++) out.push(forms[c - 1] ? forms[c - 1] : vals[c - 1]);   // keep any formula (e.g. Days open) as it is
+      sheet.getRange(row, c1, 1, c2 - c1 + 1).setValues([out]);
     }
 
     return jsonOut_({ ok: true, ref: refWanted, row: row, fieldsWritten: written });

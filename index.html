@@ -315,6 +315,50 @@ footer{max-width:1060px;margin:0 auto;padding:0 18px 30px;font-size:.72rem;color
 
 @media (max-width:620px){ .rp{padding:22px 18px;margin:12px} .rp-nums{grid-template-columns:repeat(2,1fr)} }
 
+/* ---------- dictation (Dec 2026) ---------- */
+.mic-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);
+  padding:7px 12px;border-radius:999px;font-size:.82rem;font-weight:600}
+.mic-btn:hover{border-color:var(--chambray)}
+.mic-btn.on{background:var(--flag);border-color:var(--flag);color:#fff;animation:micpulse 1.2s ease-in-out infinite}
+.mic-btn .dot{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
+@keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(193,53,44,.45)}50%{box-shadow:0 0 0 7px rgba(193,53,44,0)}}
+.meet-notes.listening{border-color:var(--flag);box-shadow:0 0 0 3px rgba(193,53,44,.14)}
+
+/* ---------- meeting mode: notes on a phone while the report is on the screen ---------- */
+.mm{position:fixed;inset:0;background:var(--paper);z-index:85;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.mm-bar{position:sticky;top:0;z-index:2;background:var(--ink);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mm-bar .title{font-family:'Archivo',sans-serif;font-weight:700;font-size:.95rem}
+.mm-bar button{border:1px solid #46586E;color:#DCE5EE;padding:8px 13px;border-radius:6px;font-size:.84rem;font-weight:600}
+.mm-bar .spacer{margin-left:auto}
+.mm-pick{display:flex;gap:8px;padding:12px 14px 0;flex-wrap:wrap}
+.mm-pick select{font:inherit;font-size:.95rem;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);flex:1;min-width:140px}
+.mm-hint{padding:10px 14px 0;font-size:.82rem;color:var(--muted);line-height:1.5}
+.mm-list{padding:12px 14px 60px;display:flex;flex-direction:column;gap:8px}
+.mm-sec{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 2px 0}
+.mm-row{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid var(--line);
+  border-radius:10px;padding:12px 14px;color:var(--ink)}
+.mm-row:active{background:var(--tagbg)}
+.mm-row .ref{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:1.15rem;min-width:44px}
+.mm-row .what{font-size:.9rem;line-height:1.4;flex:1}
+.mm-row .meta{font-size:.72rem;color:var(--muted);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+.mm-row .pill{border:1px solid #99A7BA;border-radius:999px;padding:1px 8px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:.66rem;color:#333}
+.mm-row .pill.done{background:#E6F2E9;border-color:#2F7A44;color:#2F7A44}
+.mm-row .pill.draft{background:#FFF5E8;border-color:var(--open);color:#9A5A12}
+.mm-card{padding:14px 14px 90px;max-width:720px;margin:0 auto}
+.mm-card .ref{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:1rem;color:var(--ink)}
+.mm-card .tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.mm-card .what{font-size:1.05rem;font-weight:700;line-height:1.45;white-space:pre-line}
+.mm-card .rp-grid{margin-top:12px;font-size:.88rem}
+.mm-card .meet-notes{min-height:130px;font-size:1rem}
+.mm-card details{margin-top:10px;font-size:.85rem}
+.mm-card summary{cursor:pointer;color:var(--chambray);font-weight:600}
+.mm-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;
+  display:flex;gap:10px;justify-content:space-between;z-index:3;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.mm-nav button{border:1px solid var(--line);border-radius:8px;padding:11px 16px;font-weight:700;font-size:.9rem;color:var(--ink);background:#fff;flex:1}
+.mm-nav button:disabled{opacity:.35}
+.mm-card .mn-row .btn-report.solid{padding:11px 18px;font-size:.95rem}
+@media print{ .mm{display:none !important} }
+
 @media print{
   header,.seam,footer,main,.overlay,.toast,.report-bar,.rp-warn{display:none !important}
   body{background:#fff}
@@ -393,6 +437,14 @@ const CATS = ['Input error', 'Process error', 'Pricing error', 'Missing item',
    and still not closed" (a blank status counts as not closed). Tap it for the
    split by department, then tap a department to see just its late NCRs. The
    department Late tile means the same thing. */
+/* Dec 2026: meeting notes without typing in front of everyone. Every
+   "Discussed at the meeting" box has a Dictate button (speech-to-text in the
+   browser, Chrome/Edge/Safari), and the department page has "Notes on my
+   phone": open https://luke5446.github.io/NCRTRACKER/?meeting on a phone,
+   pick the department and month, tap an NCR, speak or type the note and Save
+   to NCR. The note lands on the NCR's Resolution notes in the register, dated,
+   so the report on the big screen shows it on Refresh. Drafts stay on the
+   device until saved, as before. */
 /* A department can be owned by more than one person — list them in an array. */
 const OWNERS = {
   "Sales":"Duncan", "Suppliers":"Duncan", "IT & Digital":"Ben",
@@ -520,6 +572,11 @@ async function load(manual){
     DATA = await fetchRegister();
     $updated.textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
     render();
+    /* ?meeting (optionally &dept=Sales) opens straight into phone note-taking */
+    if (!mm.el && /[?&]meeting\b/.test(location.search)){
+      const q = new URLSearchParams(location.search);
+      openMeetingMode(q.get('dept') || null, '');
+    }
   } catch (err){
     /* A blip on the five-minute refresh must not take the page away from
        somebody mid-sentence. Only wipe the screen if there is nothing to keep. */
@@ -536,7 +593,7 @@ async function load(manual){
    are a moment's blip rather than anything being wrong. */
 async function backgroundRefresh(){
   if (!DATA) return;
-  if (document.querySelector('.overlay')) return;   /* somebody is mid-edit — leave them alone */
+  if (document.querySelector('.overlay') || mm.el) return;   /* somebody is mid-edit — leave them alone */
   try {
     DATA = await fetchRegister();
   } catch (err){
@@ -794,6 +851,7 @@ function meetingBar(rs, g){
       '</select>' +
       '<button class="btn-report solid" type="button" id="btnSummary">Monthly summary</button>' +
       '<button class="btn-report" type="button" id="btnCases">All NCRs</button>' +
+      '<button class="btn-report" type="button" id="btnPhone" title="Take the notes on a phone or tablet instead of the big screen">Notes on my phone</button>' +
       (EXTERNAL_DEPTS.indexOf(g) > -1
         ? '<button class="btn-report" type="button" id="btnSuppliers">Report per company</button>' : '') +
     '</div>';
@@ -809,6 +867,7 @@ function wireMeetingBar(g, rs){
     openReport('Monthly summary', summaryDoc(g, forMonth(), view.month, rs)));
   document.getElementById('btnCases').addEventListener('click', () =>
     openReport('All NCRs', casesDoc(g, forMonth(), view.month)));
+  document.getElementById('btnPhone').addEventListener('click', () => openMeetingMode(g, view.month));
   const sup = document.getElementById('btnSuppliers');
   if (sup) sup.addEventListener('click', () =>
     openReport('Report per company', supplierDoc(g, forMonth(), view.month), true));
@@ -858,7 +917,69 @@ function wireMeetingNotes(root){
     growToFit(ta); sync();
     ta.addEventListener('input', () => { writeMeetingNote(ta.dataset.ref, ta.value); growToFit(ta); sync(); });
     if (btn) btn.addEventListener('click', () => saveMeetingNote(ta, btn));
+    const mic = ta.parentNode.querySelector('.mic-btn');
+    if (mic) wireMic(mic, ta, () => { writeMeetingNote(ta.dataset.ref, ta.value); growToFit(ta); sync(); });
   });
+}
+
+/* ---------------- dictation ----------------
+   Speech-to-text built into the browser (Chrome, Edge and Safari on iPhone;
+   not Firefox). Words are added to the end of the box as they are recognised,
+   so you can speak a sentence, check it, and carry on. Tap again to stop. */
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let activeMic = null;    /* only one box listens at a time */
+function micButton(){
+  return SpeechRec ? '<button type="button" class="mic-btn" aria-pressed="false"><span class="dot"></span>Dictate</button>' : '';
+}
+function wireMic(btn, ta, onText){
+  if (!SpeechRec) { btn.remove(); return; }
+  let rec = null, base = '';
+  const stop = () => {
+    if (rec) { try { rec.stop(); } catch (err){} }
+    rec = null; activeMic = null;
+    btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false');
+    btn.innerHTML = '<span class="dot"></span>Dictate'; ta.classList.remove('listening');
+  };
+  btn.addEventListener('click', () => {
+    if (rec) { stop(); return; }
+    if (activeMic) activeMic();
+    rec = new SpeechRec();
+    rec.lang = 'en-GB'; rec.continuous = true; rec.interimResults = true;
+    base = ta.value.replace(/\s+$/, '');
+    let finals = '';
+    rec.onresult = e => {
+      let interim = '';
+      finals = '';
+      for (let i = 0; i < e.results.length; i++){
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finals += t; else interim += t;
+      }
+      const spoken = tidySpeech(finals + interim);
+      ta.value = (base ? base + ' ' : '') + spoken;
+      onText();
+    };
+    rec.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed')
+        toast('Microphone blocked \u2014 allow it for this site in the browser');
+      else if (e.error !== 'aborted' && e.error !== 'no-speech') toast('Dictation stopped: ' + e.error);
+      stop();
+    };
+    rec.onend = () => { if (rec) { /* browsers stop after a pause; carry on listening */ try { rec.start(); return; } catch (err){} } stop(); };
+    try { rec.start(); } catch (err){ toast('Dictation could not start'); stop(); return; }
+    activeMic = stop;
+    btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true');
+    btn.innerHTML = '<span class="dot"></span>Listening\u2026 tap to stop'; ta.classList.add('listening');
+  });
+}
+/* capital letter at the start, a full stop at the end; spoken punctuation words */
+function tidySpeech(t){
+  t = String(t || '').replace(/\s+/g, ' ').trim()
+    .replace(/\s*\b(full stop|period)\b\s*/gi, '. ')
+    .replace(/\s*\bcomma\b\s*/gi, ', ')
+    .replace(/\s*\bnew line\b\s*/gi, '\n')
+    .replace(/\s*\bquestion mark\b\s*/gi, '? ')
+    .replace(/\s+([.,?])/g, '$1').trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
 }
 
 /* "Save to NCR": the note goes onto the end of the NCR's Resolution notes in
@@ -876,6 +997,7 @@ async function saveMeetingNote(ta, btn){
     await postUpdates(r, { notes: notes });
     r.notes = notes;
     writeMeetingNote(ref, '');
+    if (ta.closest('.mm-card')) { toast(ref + ' \u2014 note saved to the register'); drawMeetingCard(); return; }
     /* redraw just this NCR so the note shows under Resolution notes */
     const el = ta.closest('.rp-case');
     const fresh = document.createElement('div');
@@ -889,6 +1011,149 @@ async function saveMeetingNote(ta, btn){
     msg.textContent = 'Couldn\u2019t save: ' + err.message + ' \u2014 the note is kept here, try again';
     msg.className = 'mn-msg err';
   }
+}
+
+/* ---------------- meeting mode (Dec 2026) ----------------
+   A phone-sized view for taking the notes during the monthly meeting, so the
+   big screen can show the report while someone else writes. Same NCRs as the
+   month's "All NCRs" report plus anything carried over from earlier months.
+   Notes save straight onto the NCR (Resolution notes) exactly as "Save to
+   NCR" on the report does. Open directly with ?meeting on the URL. */
+const MEETING_URL = location.origin + location.pathname + '?meeting';
+let mm = { dept: null, month: '', ref: null, el: null };
+
+function meetingRows(g, monthKey){
+  const rs = DATA.rows.filter(r => groupDept(r.dept) === g);
+  const month = rs.filter(r => monthKeyOf(r.ts) === monthKey).sort((a,b) => (a.ts < b.ts ? -1 : 1));
+  const carried = rs.filter(r => monthKeyOf(r.ts) < monthKey && r.status !== 'Closed').sort((a,b) => (a.ts < b.ts ? -1 : 1));
+  return { month, carried, all: month.concat(carried) };
+}
+function hasMeetingNoteToday(r){
+  const stamp = 'Meeting ' + new Date().toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+  return String(r.notes || '').indexOf(stamp) > -1;
+}
+
+function openMeetingMode(g, monthKey){
+  if (mm.el) mm.el.remove();
+  mm.dept = g || mm.dept; mm.month = monthKey || mm.month; mm.ref = null;
+  const v = document.createElement('div'); v.className = 'mm'; mm.el = v;
+  document.body.appendChild(v);
+  drawMeetingList();
+}
+function closeMeetingMode(){
+  if (activeMic) activeMic();
+  if (mm.el) mm.el.remove();
+  mm.el = null; mm.ref = null;
+  if (location.search.indexOf('meeting') > -1) history.replaceState(null, '', location.pathname);
+}
+function mmBar(title, backLabel, onBack){
+  const bar = document.createElement('div'); bar.className = 'mm-bar';
+  bar.innerHTML = '<button type="button" class="mm-back">&larr; ' + esc(backLabel) + '</button>' +
+    '<span class="title">' + esc(title) + '</span><span class="spacer"></span>' +
+    '<button type="button" class="mm-close">Close</button>';
+  bar.querySelector('.mm-back').addEventListener('click', onBack);
+  bar.querySelector('.mm-close').addEventListener('click', closeMeetingMode);
+  return bar;
+}
+
+function drawMeetingList(){
+  const v = mm.el; if (!v) return;
+  if (activeMic) activeMic();
+  const depts = {};
+  DATA.rows.forEach(r => { depts[groupDept(r.dept)] = 1; });
+  const deptList = Object.keys(depts).sort();
+  if (!mm.dept || !depts[mm.dept]) mm.dept = deptList.indexOf('Sales') > -1 ? 'Sales' : deptList[0];
+  const rsDept = DATA.rows.filter(r => groupDept(r.dept) === mm.dept);
+  const months = monthsPresent(rsDept);
+  const now = monthKeyOf(new Date().toISOString());
+  if (months.indexOf(mm.month) === -1) mm.month = months.indexOf(now) > -1 ? now : (months[0] || now);
+  const rows = meetingRows(mm.dept, mm.month);
+
+  v.innerHTML = '';
+  v.appendChild(mmBar('Meeting notes', 'Dashboard', closeMeetingMode));
+  const pick = document.createElement('div'); pick.className = 'mm-pick';
+  pick.innerHTML =
+    '<select id="mmDept" aria-label="Department">' + deptList.map(d =>
+      '<option value="' + esc(d) + '"' + (d === mm.dept ? ' selected' : '') + '>' + esc(d) + '</option>').join('') + '</select>' +
+    '<select id="mmMonth" aria-label="Month">' + months.map(k =>
+      '<option value="' + k + '"' + (k === mm.month ? ' selected' : '') + '>' + esc(monthLabelOf(k)) + '</option>').join('') + '</select>';
+  v.appendChild(pick);
+  pick.querySelector('#mmDept').addEventListener('change', e => { mm.dept = e.target.value; mm.month = ''; drawMeetingList(); });
+  pick.querySelector('#mmMonth').addEventListener('change', e => { mm.month = e.target.value; drawMeetingList(); });
+
+  const hint = document.createElement('div'); hint.className = 'mm-hint';
+  hint.innerHTML = 'Tap an NCR, then speak or type what was agreed and <b>Save to NCR</b>. ' +
+    'It goes onto the register straight away; press Refresh on the big screen to see it there.' +
+    (SpeechRec ? '' : ' <b>This browser has no dictation</b> — use Chrome, Edge or Safari for the Dictate button.');
+  v.appendChild(hint);
+
+  const list = document.createElement('div'); list.className = 'mm-list';
+  const row = r => {
+    const draft = readMeetingNote(r.ref).trim();
+    return '<button type="button" class="mm-row" data-ref="' + esc(r.ref) + '">' +
+      '<span class="ref">' + esc(shortRef(r.ref)) + '</span>' +
+      '<span class="what">' + esc(String(r.what || '').slice(0, 140)) + (String(r.what || '').length > 140 ? '…' : '') +
+        '<span class="meta"><span class="pill">' + esc(statusLabel(r.status) || 'No status') + '</span>' +
+        (r.sev ? '<span class="pill">' + esc(r.sev) + '</span>' : '') +
+        (hasMeetingNoteToday(r) ? '<span class="pill done">Noted today</span>' : '') +
+        (draft ? '<span class="pill draft">Unsaved note</span>' : '') +
+        '<span>' + fmtDate(r.ts) + (r.cust ? ' · ' + esc(r.cust) : '') + '</span></span></span></button>';
+  };
+  list.innerHTML =
+    (rows.month.length ? '<div class="mm-sec">Raised in ' + esc(monthLabelOf(mm.month)) + ' (' + rows.month.length + ')</div>' + rows.month.map(row).join('') : '') +
+    (rows.carried.length ? '<div class="mm-sec">Still going from earlier months (' + rows.carried.length + ')</div>' + rows.carried.map(row).join('') : '') +
+    (!rows.all.length ? '<div class="state"><strong>Nothing to discuss</strong>No NCRs for ' + esc(mm.dept) + ' in ' + esc(monthLabelOf(mm.month)) + '.</div>' : '');
+  v.appendChild(list);
+  Array.prototype.forEach.call(list.querySelectorAll('.mm-row'), b =>
+    b.addEventListener('click', () => { mm.ref = b.dataset.ref; drawMeetingCard(); }));
+  v.scrollTo(0, 0);
+}
+
+function drawMeetingCard(){
+  const v = mm.el; if (!v) return;
+  if (activeMic) activeMic();
+  const rows = meetingRows(mm.dept, mm.month).all;
+  const i = rows.findIndex(r => r.ref === mm.ref);
+  const r = rows[i];
+  if (!r) { drawMeetingList(); return; }
+  const dd = (label, val) => val ? '<dt>' + label + '</dt><dd>' + esc(val) + '</dd>' : '';
+  v.innerHTML = '';
+  v.appendChild(mmBar((i + 1) + ' of ' + rows.length, 'List', drawMeetingList));
+  const card = document.createElement('div'); card.className = 'mm-card';
+  card.innerHTML =
+    '<div class="ref">' + esc(r.ref) + '</div>' +
+    '<div class="tags"><span class="pill mm-pill">' + esc(statusLabel(r.status) || 'No status') + '</span>' +
+      (r.sev ? '<span class="pill mm-pill">' + esc(r.sev) + '</span>' : '') +
+      (isStale(r) ? '<span class="pill mm-pill">' + daysSince(r.ts) + ' days, not actioned</span>' : '') + '</div>' +
+    '<div class="what">' + esc(r.what) + '</div>' +
+    '<dl class="rp-grid">' +
+      dd('Raised', fmtDate(r.ts) + ' (' + daysSince(r.ts) + ' days ago)') +
+      dd('Customer / supplier', r.cust) + dd('Order', r.order) + dd('Owner', r.owner) +
+      dd('Target complete', r.target ? fmtDate(r.target) : '') +
+      dd('Resolution notes', r.notes) +
+    '</dl>' +
+    '<details><summary>More detail</summary><dl class="rp-grid">' +
+      dd('Reported by', r.email) + dd('Issue category', r.cat) + dd('Suspected cause', r.suspected) +
+      dd('Immediate action taken', r.immediate) + dd('Root cause', r.root) +
+      dd('Containment action', r.contain) + dd('Corrective action', r.corrective) +
+      dd('Verified by', r.verified) + dd('Moved', r.reassigned) +
+    '</dl></details>' +
+    '<div class="rp-notes"><label class="lbl" for="mmn_' + esc(r.ref) + '">Discussed at the meeting</label>' +
+      '<textarea class="meet-notes" id="mmn_' + esc(r.ref) + '" data-ref="' + esc(r.ref) + '" rows="4" ' +
+        'placeholder="Tap Dictate and speak, or type…"></textarea>' +
+      '<div class="mn-row">' + micButton() +
+        '<button type="button" class="btn-report solid mn-save" data-ref="' + esc(r.ref) + '" disabled>Save to NCR</button>' +
+        '<span class="mn-msg"></span></div></div>';
+  v.appendChild(card);
+  const nav = document.createElement('div'); nav.className = 'mm-nav';
+  nav.innerHTML = '<button type="button" id="mmPrev"' + (i ? '' : ' disabled') + '>&larr; Previous</button>' +
+    '<button type="button" id="mmNext"' + (i < rows.length - 1 ? '' : ' disabled') + '>Next &rarr;</button>';
+  v.appendChild(nav);
+  nav.querySelector('#mmPrev').addEventListener('click', () => { if (i) { mm.ref = rows[i - 1].ref; drawMeetingCard(); } });
+  nav.querySelector('#mmNext').addEventListener('click', () => { if (i < rows.length - 1) { mm.ref = rows[i + 1].ref; drawMeetingCard(); } });
+  Array.prototype.forEach.call(card.querySelectorAll('.mm-pill'), p => { p.className = 'pill'; p.style.cssText = 'font-size:.68rem;border:1px solid #99A7BA;border-radius:999px;padding:2px 9px;font-weight:700;text-transform:uppercase;color:#333'; });
+  wireMeetingNotes(card);
+  v.scrollTo(0, 0);
 }
 
 function reportHead(g, monthKey, title){
@@ -1254,7 +1519,7 @@ function caseHtml(r){
           '<textarea class="meet-notes" id="mn_' + esc(r.ref) + '" data-ref="' + esc(r.ref) + '" rows="3" ' +
             'placeholder="Type notes here as you go through it\u2026"></textarea>' +
           '<div class="mn-row"><button type="button" class="btn-report solid mn-save" data-ref="' + esc(r.ref) + '" disabled>' +
-            'Save to NCR</button><span class="mn-msg"></span></div></div>' +
+            'Save to NCR</button>' + micButton() + '<span class="mn-msg"></span></div></div>' +
       '</div>';
 }
 
@@ -1611,10 +1876,16 @@ function wireReassign(ov, r, hasUnsaved, closePanel){
 
 /* Every write to the register goes through here. */
 async function postUpdates(r, updates){
-  const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ key: APP_KEY, ref: r.ref, row: r.row, updates }) });
-  const out = await res.json();
-  if (!out.ok) throw new Error(out.error || 'Save failed');
-  return out;
+  /* Dec 2026: if somebody else is saving at the same moment the script says
+     "Lock timeout". Wait a few seconds and try again, twice, before giving up. */
+  for (let attempt = 0; ; attempt++){
+    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ key: APP_KEY, ref: r.ref, row: r.row, updates }) });
+    const out = await res.json();
+    if (out.ok) return out;
+    const err = out.error || 'Save failed';
+    if (/lock timeout/i.test(err) && attempt < 2){ await new Promise(ok => setTimeout(ok, 4000 + attempt * 3000)); continue; }
+    throw new Error(/lock timeout/i.test(err) ? 'The register is busy (someone else is saving) \u2014 wait a moment and try again' : err);
+  }
 }
 
 /* ---------------- photos from the NCR form (register column L) ---------------- */
